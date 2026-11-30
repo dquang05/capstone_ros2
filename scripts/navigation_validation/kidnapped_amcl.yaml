@@ -1,0 +1,6 @@
+amcl:
+  ros__parameters:
+    min_particles: 500
+    max_particles: 3000
+    recovery_alpha_fast: 0.1
+    recovery_alpha_slow: 0.001

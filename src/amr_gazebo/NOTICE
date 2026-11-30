@@ -1,0 +1,14 @@
+Third-party notices
+
+The following ROS/ament test templates retain their Apache-2.0 license:
+
+- test/test_copyright.py: Copyright 2015 Open Source Robotics Foundation, Inc.
+- test/test_pep257.py: Copyright 2015 Open Source Robotics Foundation, Inc.
+- test/test_flake8.py: Copyright 2017 Open Source Robotics Foundation, Inc.
+
+Local changes to test/test_flake8.py in 2026 simplify assertion formatting. Original copyright and license headers
+are preserved. The complete Apache-2.0 text is in LICENSE.Apache-2.0.
+
+Original project code and configuration are licensed under MIT; see LICENSE.
+The two package licenses describe different files, not a choice of license
+for the inherited test templates. External dependencies retain their own licenses.

@@ -4,6 +4,10 @@ install/
 log/
 
 # Python cache & build files
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 __pycache__/
 *.py[cod]
 *$py.class
@@ -32,4 +36,8 @@ report/
 
 # Generated benchmark runs
 benchmark/
-scripts
+
+# Local assistant settings and credential directories
+/.agents/
+/.codex/
+/.aws/

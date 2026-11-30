@@ -1,14 +1,23 @@
-"""Wheel-space command limiting primitives; velocities are tangential m/s.
+"""
+Wheel-space command limiting primitives; velocities are tangential m/s.
 
 This module deliberately does not implement a protective-stop interface.
 """
+
 import math
 
 
 class WheelLimiter:
+    """
+    Limit wheel commands using tangential SI units and a shared scale factor.
+
+    Track is the calibrated separation in metres, not the collision geometry.
+    Speed and acceleration limits apply to each wheel in m/s and m/s².
+    Callers supply a consistent clock in seconds to both command and step.
+    """
+
     # Match Gazebo DiffDrive: geometric track 0.50 m * calibration 1.10.
-    def __init__(self, track=0.55, max_speed=1.0, max_acceleration=0.5,
-                 timeout=0.5, max_dt=0.1):
+    def __init__(self, track=0.55, max_speed=1.0, max_acceleration=0.5, timeout=0.5, max_dt=0.1):
         values = (track, max_speed, max_acceleration, timeout, max_dt)
         if not all(math.isfinite(x) and x > 0 for x in values):
             raise ValueError('limiter parameters must be finite and positive')
@@ -19,6 +28,7 @@ class WheelLimiter:
         self.last_time = None
 
     def command(self, linear, angular, now):
+        """Store velocity targets in m/s and rad/s, scaled to wheel-speed limits."""
         if not all(math.isfinite(x) for x in (linear, angular, now)):
             raise ValueError('command and time must be finite')
         left = linear - self.track * angular / 2
@@ -28,12 +38,14 @@ class WheelLimiter:
         self.last_command = now
 
     def step(self, now):
+        """Advance the ramp; stale commands decelerate under the normal limit."""
         if not math.isfinite(now):
             raise ValueError('time must be finite')
         if self.last_time is None:
             self.last_time = now
             return self.body()
         if now < self.last_time:
+            # A clock reset invalidates the target without jumping wheel speeds.
             self.last_time = now
             self.last_command = None
             self.target = (0.0, 0.0)
@@ -51,4 +63,5 @@ class WheelLimiter:
         return self.body()
 
     def body(self):
+        """Return current body velocities in m/s and rad/s."""
         return (self.left + self.right) / 2, (self.right - self.left) / self.track

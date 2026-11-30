@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-One-command bringup for Gazebo Simulation + EKF + Nav2 (DWB + A*) + RViz2
+One-command bringup for Gazebo Simulation + EKF + Nav2 (DWB + A*) + RViz2.
+
 Project: Autonomous Mobile Robot (AMR) for Food Delivery
 
 Usage:
@@ -15,6 +16,7 @@ Usage:
 """
 
 import os
+
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
@@ -43,33 +45,26 @@ def generate_launch_description():
     map_yaml_file = LaunchConfiguration('map')
 
     declare_use_sim_time = DeclareLaunchArgument(
-        'use_sim_time',
-        default_value='true',
-        description='Use simulation (Gazebo) clock if true'
+        'use_sim_time', default_value='true', description='Use simulation (Gazebo) clock if true'
     )
 
     declare_gui = DeclareLaunchArgument(
-        'gui',
-        default_value='true',
-        description='Whether to start Gazebo GUI client'
+        'gui', default_value='true', description='Whether to start Gazebo GUI client'
     )
 
     declare_rviz = DeclareLaunchArgument(
-        'rviz',
-        default_value='true',
-        description='Whether to start RViz2'
+        'rviz', default_value='true', description='Whether to start RViz2'
     )
 
     declare_world_type = DeclareLaunchArgument(
         'world_type',
         default_value='main',
-        description='Restaurant world to simulate: "main" (realistic blueprint) or "test" (rectangular)'
+        description='Restaurant world to simulate: "main" (realistic '
+                    'blueprint) or "test" (rectangular)',
     )
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
-        'map',
-        default_value=default_map_file,
-        description='Full path to map yaml file to load'
+        'map', default_value=default_map_file, description='Full path to map yaml file to load'
     )
 
     # 1a. Gazebo Harmonic Simulation with Main Restaurant (Default)
@@ -81,7 +76,7 @@ def generate_launch_description():
             'use_sim_time': use_sim_time,
             'gui': gui,
         }.items(),
-        condition=IfCondition(PythonExpression(["'", world_type, "' == 'main'"]))
+        condition=IfCondition(PythonExpression(["'", world_type, "' == 'main'"])),
     )
 
     # 1b. Gazebo Harmonic Simulation with Test Restaurant
@@ -93,7 +88,7 @@ def generate_launch_description():
             'use_sim_time': use_sim_time,
             'gui': gui,
         }.items(),
-        condition=IfCondition(PythonExpression(["'", world_type, "' == 'test'"]))
+        condition=IfCondition(PythonExpression(["'", world_type, "' == 'test'"])),
     )
 
     # 2. Extended Kalman Filter (EKF) Node
@@ -103,7 +98,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             'use_sim_time': use_sim_time,
-        }.items()
+        }.items(),
     )
 
     # 3. Nav2 Autonomous Navigation Stack (DWB Local Controller + A* Planner)
@@ -114,7 +109,7 @@ def generate_launch_description():
         launch_arguments={
             'use_sim_time': use_sim_time,
             'map': map_yaml_file,
-        }.items()
+        }.items(),
     )
 
     # 4. RViz2 for Nav2 Visualization
@@ -126,18 +121,20 @@ def generate_launch_description():
         output='screen',
         arguments=['-d', rviz_config_file],
         parameters=[{'use_sim_time': use_sim_time}],
-        condition=IfCondition(rviz)
+        condition=IfCondition(rviz),
     )
 
-    return LaunchDescription([
-        declare_use_sim_time,
-        declare_gui,
-        declare_rviz,
-        declare_world_type,
-        declare_map_yaml_cmd,
-        gazebo_main_cmd,
-        gazebo_test_cmd,
-        ekf_cmd,
-        navigation_cmd,
-        rviz_cmd
-    ])
+    return LaunchDescription(
+        [
+            declare_use_sim_time,
+            declare_gui,
+            declare_rviz,
+            declare_world_type,
+            declare_map_yaml_cmd,
+            gazebo_main_cmd,
+            gazebo_test_cmd,
+            ekf_cmd,
+            navigation_cmd,
+            rviz_cmd,
+        ]
+    )

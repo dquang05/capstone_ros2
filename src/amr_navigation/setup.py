@@ -1,5 +1,6 @@
-import os
 from glob import glob
+import os
+
 from setuptools import find_packages, setup
 
 package_name = 'amr_navigation'
@@ -9,9 +10,8 @@ setup(
     version='0.0.0',
     packages=find_packages(exclude=['test']),
     data_files=[
-        ('share/ament_index/resource_index/packages',
-            ['resource/' + package_name]),
-        ('share/' + package_name, ['package.xml']),
+        ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
+        ('share/' + package_name, ['package.xml', 'LICENSE', 'LICENSE.Apache-2.0', 'NOTICE']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
         (os.path.join('share', package_name, 'config'), glob('config/*')),
         (os.path.join('share', package_name, 'maps'), glob('maps/*')),
@@ -21,7 +21,7 @@ setup(
     maintainer='quangtran',
     maintainer_email='trandanhquang2005@gmail.com',
     description='Nav2 configurations, costmaps, and planners for Food Delivery AMR',
-    license='TODO: License declaration',
+    license='MIT AND Apache-2.0',
     extras_require={
         'test': [
             'pytest',

@@ -1,4 +1,7 @@
+"""Inspect the Xacro model in RViz using a joint-state GUI, without Gazebo."""
+
 import os
+
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
@@ -19,16 +22,11 @@ def generate_launch_description():
 
     # Declare arguments
     declare_use_sim_time = DeclareLaunchArgument(
-        'use_sim_time',
-        default_value='false',
-        description='Use simulation (Gazebo) clock if true'
+        'use_sim_time', default_value='false', description='Use simulation (Gazebo) clock if true'
     )
 
     # Process Xacro to generate robot_description
-    robot_description = ParameterValue(
-        Command(['xacro ', xacro_file]),
-        value_type=str
-    )
+    robot_description = ParameterValue(Command(['xacro ', xacro_file]), value_type=str)
 
     # Robot State Publisher Node
     robot_state_publisher_node = Node(
@@ -36,10 +34,7 @@ def generate_launch_description():
         executable='robot_state_publisher',
         name='robot_state_publisher',
         output='screen',
-        parameters=[{
-            'robot_description': robot_description,
-            'use_sim_time': use_sim_time
-        }]
+        parameters=[{'robot_description': robot_description, 'use_sim_time': use_sim_time}],
     )
 
     # Joint State Publisher GUI Node (provides sliders to manually actuate joints)
@@ -47,7 +42,7 @@ def generate_launch_description():
         package='joint_state_publisher_gui',
         executable='joint_state_publisher_gui',
         name='joint_state_publisher_gui',
-        output='screen'
+        output='screen',
     )
 
     # RViz2 Node
@@ -57,12 +52,14 @@ def generate_launch_description():
         name='rviz2',
         output='screen',
         arguments=['-d', rviz_config_file],
-        parameters=[{'use_sim_time': use_sim_time}]
+        parameters=[{'use_sim_time': use_sim_time}],
     )
 
-    return LaunchDescription([
-        declare_use_sim_time,
-        robot_state_publisher_node,
-        joint_state_publisher_gui_node,
-        rviz_node
-    ])
+    return LaunchDescription(
+        [
+            declare_use_sim_time,
+            robot_state_publisher_node,
+            joint_state_publisher_gui_node,
+            rviz_node,
+        ]
+    )

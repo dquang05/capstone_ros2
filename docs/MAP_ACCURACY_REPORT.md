@@ -1,5 +1,9 @@
 # restaurant_main map error relative to Gazebo
 
+> **Experiment record:** Source tools are tracked under `scripts/`. Generated
+> benchmark runs and reports remain Git-ignored and are not included in a fresh clone.
+> Results below describe the recorded setup; see the [documentation index](README.md).
+
 ## Inputs and conclusion
 
 The offline evaluation used:
@@ -47,7 +51,7 @@ as missing-boundary errors. Metrics are point-sampled, not area-weighted.
 | RMSE | 2.96 cm | 3.21 cm |
 | Median | 2.18 cm | 2.44 cm |
 | P95 | 5.65 cm | 5.27 cm |
-| Maximum | 8.15 cm | 3.39 cm |
+| Maximum | 8.15 cm | 33.90 cm |
 | Samples | 4,515 | 42,465 |
 
 | Tolerance | Map boundary precision | Reference boundary recall in known region | F1 |

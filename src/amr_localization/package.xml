@@ -5,9 +5,15 @@
   <version>0.0.0</version>
   <description>Sensor fusion (EKF) and localization for Food Delivery AMR</description>
   <maintainer email="trandanhquang2005@gmail.com">quangtran</maintainer>
-  <license>TODO: License declaration</license>
+  <license file="LICENSE">MIT</license>
+  <license file="LICENSE.Apache-2.0">Apache-2.0</license>
 
   <exec_depend>robot_localization</exec_depend>
+
+  <!-- Direct launch/runtime dependencies; configuration stays in this package. -->
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>

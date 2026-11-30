@@ -1,5 +1,9 @@
 # Drive-wheel effective separation validation
 
+> **Experiment record:** Source tools are tracked under `scripts/`. Generated
+> benchmark runs and reports remain Git-ignored and are not included in a fresh clone.
+> Results below describe the recorded setup; see the [documentation index](README.md).
+
 ## Conclusion
 
 Gazebo Harmonic dynamics tests confirm that the current model requires an
@@ -106,7 +110,7 @@ After changes, rebuild `amr_description` and `amr_gazebo`, source the overlay,
 and restart simulation to load the plugin configuration:
 
 ```bash
-colcon build --symlink-install --packages-select amr_description amr_gazebo
+colcon build --base-paths src --symlink-install --packages-select amr_description amr_gazebo
 source install/setup.bash
 ```
 
@@ -115,6 +119,7 @@ Omit `--track` to test the source configuration directly; `--track 0.5` and
 `benchmark/wheel_track/source_calibrated_055_4ms/` directly tested the updated
 source: 0.75 m straight travel matched ground truth and maximum angular error
 was 0.00329% over four rotation phases. Both packages built successfully;
-six wheel-limiter tests and four measurement/configuration tests passed.
+the wheel-limiter and measurement/configuration suites passed. See the current
+test output for case counts.
 
 Reference: [Gazebo Harmonic DiffDrive](https://gazebosim.org/api/sim/8/classgz_1_1sim_1_1systems_1_1DiffDrive.html).

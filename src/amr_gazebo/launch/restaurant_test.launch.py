@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Launch Gazebo Sim with the Test (Simple Rectangular) Restaurant World and AMR
+Launch Gazebo Sim with the Test (Simple Rectangular) Restaurant World and AMR.
+
 Project: Autonomous Mobile Robot (AMR) for Food Delivery
 
 Usage:
@@ -15,9 +16,14 @@ Usage:
 """
 
 import os
+
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, AppendEnvironmentVariable
+from launch.actions import (
+    AppendEnvironmentVariable,
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+)
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration
@@ -49,49 +55,46 @@ def generate_launch_description():
     declare_gui_cmd = DeclareLaunchArgument(
         'gui',
         default_value='true',
-        description='Whether to start Gazebo GUI client (set false for headless)'
+        description='Whether to start Gazebo GUI client (set false for headless)',
     )
 
     declare_use_sim_time = DeclareLaunchArgument(
-        'use_sim_time',
-        default_value='true',
-        description='Use simulation (Gazebo) clock if true'
+        'use_sim_time', default_value='true', description='Use simulation (Gazebo) clock if true'
     )
 
     declare_world_cmd = DeclareLaunchArgument(
         'world',
         default_value=default_world_path,
-        description='Full path to test world model file to load'
+        description='Full path to test world model file to load',
     )
 
     declare_spawn_robot_cmd = DeclareLaunchArgument(
         'spawn_robot',
         default_value='true',
-        description='Whether to spawn AMR robot and start bridge'
+        description='Whether to spawn AMR robot and start bridge',
     )
 
     declare_x_pose_cmd = DeclareLaunchArgument(
         'x_pose',
         default_value='2.6',
-        description='Initial x position of AMR in test world (Kitchen Home Dock)'
+        description='Initial x position of AMR in test world (Kitchen Home Dock)',
     )
 
     declare_y_pose_cmd = DeclareLaunchArgument(
         'y_pose',
         default_value='3.5',
-        description='Initial y position of AMR in test world (Kitchen Home Dock)'
+        description='Initial y position of AMR in test world (Kitchen Home Dock)',
     )
 
     declare_z_pose_cmd = DeclareLaunchArgument(
-        'z_pose',
-        default_value='0.05',
-        description='Initial z position of AMR in test world'
+        'z_pose', default_value='0.05', description='Initial z position of AMR in test world'
     )
 
     declare_yaw_pose_cmd = DeclareLaunchArgument(
         'yaw_pose',
         default_value='-1.5708',
-        description='Initial yaw orientation of AMR in test world (-1.5708 rad = facing South towards doorway)'
+        description='Initial yaw orientation of AMR in test world (-1.5708 '
+                    'rad = facing South towards doorway)',
     )
 
     # Combine resource paths so Gazebo Sim resolves model references
@@ -108,30 +111,19 @@ def generate_launch_description():
     os.environ.setdefault('QT_QPA_PLATFORM', 'xcb')
 
     append_gz_resource_path = AppendEnvironmentVariable(
-        name='GZ_SIM_RESOURCE_PATH',
-        value=gz_resource_path_str
+        name='GZ_SIM_RESOURCE_PATH', value=gz_resource_path_str
     )
 
     append_ign_resource_path = AppendEnvironmentVariable(
-        name='IGN_GAZEBO_RESOURCE_PATH',
-        value=gz_resource_path_str
+        name='IGN_GAZEBO_RESOURCE_PATH', value=gz_resource_path_str
     )
 
-    append_qsg_render_loop = AppendEnvironmentVariable(
-        name='QSG_RENDER_LOOP',
-        value='basic'
-    )
+    append_qsg_render_loop = AppendEnvironmentVariable(name='QSG_RENDER_LOOP', value='basic')
 
-    append_qt_platform = AppendEnvironmentVariable(
-        name='QT_QPA_PLATFORM',
-        value='xcb'
-    )
+    append_qt_platform = AppendEnvironmentVariable(name='QT_QPA_PLATFORM', value='xcb')
 
     # Process Xacro to generate robot_description
-    robot_description = ParameterValue(
-        Command(['xacro ', xacro_file]),
-        value_type=str
-    )
+    robot_description = ParameterValue(Command(['xacro ', xacro_file]), value_type=str)
 
     # Robot State Publisher Node
     robot_state_publisher_node = Node(
@@ -139,29 +131,22 @@ def generate_launch_description():
         executable='robot_state_publisher',
         name='robot_state_publisher',
         output='screen',
-        parameters=[{
-            'robot_description': robot_description,
-            'use_sim_time': use_sim_time
-        }],
-        condition=IfCondition(spawn_robot)
+        parameters=[{'robot_description': robot_description, 'use_sim_time': use_sim_time}],
+        condition=IfCondition(spawn_robot),
     )
 
     # Launch Gazebo Sim (Harmonic) with restaurant world - GUI mode
     gazebo_sim_gui = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')
-        ),
+        PythonLaunchDescriptionSource(os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
         launch_arguments={'gz_args': ['-r ', world]}.items(),
-        condition=IfCondition(gui)
+        condition=IfCondition(gui),
     )
 
     # Launch Gazebo Sim (Harmonic) with restaurant world - Headless mode
     gazebo_sim_headless = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')
-        ),
+        PythonLaunchDescriptionSource(os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
         launch_arguments={'gz_args': ['-r -s ', world]}.items(),
-        condition=UnlessCondition(gui)
+        condition=UnlessCondition(gui),
     )
 
     # Spawn AMR entity in Gazebo Sim
@@ -171,20 +156,28 @@ def generate_launch_description():
         name='spawn_amr',
         output='screen',
         arguments=[
-            '-name', 'amr_robot',
-            '-topic', 'robot_description',
-            '-x', x_pose,
-            '-y', y_pose,
-            '-z', z_pose,
-            '-Y', yaw_pose
+            '-name',
+            'amr_robot',
+            '-topic',
+            'robot_description',
+            '-x',
+            x_pose,
+            '-y',
+            y_pose,
+            '-z',
+            z_pose,
+            '-Y',
+            yaw_pose,
         ],
-        condition=IfCondition(spawn_robot)
+        condition=IfCondition(spawn_robot),
     )
 
     # Normal simulation commands pass through the wheel-space limiter.
     wheel_limiter = Node(
-        package='amr_gazebo', executable='wheel_limiter',
-        name='wheel_limiter', output='screen',
+        package='amr_gazebo',
+        executable='wheel_limiter',
+        name='wheel_limiter',
+        output='screen',
         parameters=[{'use_sim_time': use_sim_time}],
         condition=IfCondition(spawn_robot),
     )
@@ -205,26 +198,28 @@ def generate_launch_description():
             '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
         ],
         remappings=[('/cmd_vel', '/cmd_vel_limited')],
-        condition=IfCondition(spawn_robot)
+        condition=IfCondition(spawn_robot),
     )
 
-    return LaunchDescription([
-        append_gz_resource_path,
-        append_ign_resource_path,
-        append_qsg_render_loop,
-        append_qt_platform,
-        declare_gui_cmd,
-        declare_use_sim_time,
-        declare_world_cmd,
-        declare_spawn_robot_cmd,
-        declare_x_pose_cmd,
-        declare_y_pose_cmd,
-        declare_z_pose_cmd,
-        declare_yaw_pose_cmd,
-        robot_state_publisher_node,
-        gazebo_sim_gui,
-        gazebo_sim_headless,
-        spawn_amr,
-        wheel_limiter,
-        bridge
-    ])
+    return LaunchDescription(
+        [
+            append_gz_resource_path,
+            append_ign_resource_path,
+            append_qsg_render_loop,
+            append_qt_platform,
+            declare_gui_cmd,
+            declare_use_sim_time,
+            declare_world_cmd,
+            declare_spawn_robot_cmd,
+            declare_x_pose_cmd,
+            declare_y_pose_cmd,
+            declare_z_pose_cmd,
+            declare_yaw_pose_cmd,
+            robot_state_publisher_node,
+            gazebo_sim_gui,
+            gazebo_sim_headless,
+            spawn_amr,
+            wheel_limiter,
+            bridge,
+        ]
+    )

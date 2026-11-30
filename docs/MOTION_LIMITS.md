@@ -10,9 +10,17 @@ For forward velocity `v` and angular velocity `w`:
 ```text
 v_left  = v − b*w/2
 v_right = v + b*w/2
+omega_left  = v_left/r
+omega_right = v_right/r
+v = (v_left + v_right)/2
+w = (v_right - v_left)/b
 a_left  = a − b*alpha/2
 a_right = a + b*alpha/2
 ```
+
+Wheel radius `r = 0.075 m`; wheel angular velocities are in rad/s. The bridge
+carries body Twist commands rather than individual wheel commands. Effective
+track is a contact-model calibration, separate from mechanical wheel placement.
 
 Since `|a_left|, |a_right| <= 0.5`:
 
@@ -28,6 +36,18 @@ preserving their ratio; this layer enforces the coupled command constraint.
 The separate axis limits in Nav2/Gazebo do not represent the entire coupled
 feasible region. Measured body acceleration still depends on dynamics and
 has not been verified by command unit tests.
+
+## Limiter implementation
+
+The pure [WheelLimiter](../src/amr_gazebo/amr_gazebo/wheel_limiter.py) scales
+wheel targets together to enforce the 1.0 m/s per-wheel speed limit, then
+scales wheel increments together to enforce the 0.50 m/s² acceleration limit.
+Its [ROS adapter](../src/amr_gazebo/amr_gazebo/wheel_limiter_node.py) steps
+the limiter every 0.02 s using ROS timestamps.
+
+Commands older than 0.5 s target zero under the same acceleration ramp.
+A backward clock jump invalidates the target without jumping wheel speeds;
+integration dt is capped at 0.1 s. This timeout behavior is not an emergency stop.
 
 ## Applied configuration
 
@@ -57,7 +77,7 @@ smoother.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-colcon build --symlink-install --packages-select amr_description amr_gazebo amr_navigation
+colcon build --base-paths src --symlink-install --packages-select amr_description amr_gazebo amr_navigation
 source install/setup.bash
 ```
 

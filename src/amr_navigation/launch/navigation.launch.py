@@ -1,4 +1,11 @@
+"""
+Launch saved-map Nav2.
+
+Integrated bringup overrides the standalone map default.
+"""
+
 import os
+
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
@@ -22,33 +29,25 @@ def generate_launch_description():
     use_composition = LaunchConfiguration('use_composition')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
-        'use_sim_time',
-        default_value='true',
-        description='Use simulation (Gazebo) clock if true'
+        'use_sim_time', default_value='true', description='Use simulation (Gazebo) clock if true'
     )
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
-        'map',
-        default_value=default_map_file,
-        description='Full path to map yaml file to load'
+        'map', default_value=default_map_file, description='Full path to map yaml file to load'
     )
 
     declare_params_file_cmd = DeclareLaunchArgument(
         'params_file',
         default_value=default_params_file,
-        description='Full path to the ROS2 parameters file to use for all launched nodes'
+        description='Full path to the ROS2 parameters file to use for all launched nodes',
     )
 
     declare_autostart_cmd = DeclareLaunchArgument(
-        'autostart',
-        default_value='true',
-        description='Automatically startup the nav2 stack'
+        'autostart', default_value='true', description='Automatically startup the nav2 stack'
     )
 
     declare_use_composition_cmd = DeclareLaunchArgument(
-        'use_composition',
-        default_value='False',
-        description='Whether to use composed bringup'
+        'use_composition', default_value='False', description='Whether to use composed bringup'
     )
 
     # Include Nav2 bringup launch
@@ -61,15 +60,17 @@ def generate_launch_description():
             'use_sim_time': use_sim_time,
             'params_file': params_file,
             'autostart': autostart,
-            'use_composition': use_composition
-        }.items()
+            'use_composition': use_composition,
+        }.items(),
     )
 
-    return LaunchDescription([
-        declare_use_sim_time_cmd,
-        declare_map_yaml_cmd,
-        declare_params_file_cmd,
-        declare_autostart_cmd,
-        declare_use_composition_cmd,
-        nav2_bringup_cmd
-    ])
+    return LaunchDescription(
+        [
+            declare_use_sim_time_cmd,
+            declare_map_yaml_cmd,
+            declare_params_file_cmd,
+            declare_autostart_cmd,
+            declare_use_composition_cmd,
+            nav2_bringup_cmd,
+        ]
+    )

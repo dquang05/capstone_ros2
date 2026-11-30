@@ -1,0 +1,111 @@
+{
+  "status": "GEOMETRY_VALIDATED",
+  "world_to_map": [
+    8.872224921921255,
+    -3.748455216858511,
+    -3.1401374378581592
+  ],
+  "formula": "p_map=R(yaw)*p_world+[tx,ty]; yaw_map=wrap(yaw_world+yaw)",
+  "basis": "static collision/visual wall faces vs fixed PGM pixel annotations; no AMCL, odometry, GT trajectory, goal or spawn inputs",
+  "rejected_zero_degree_branch_median_residuals_m": [
+    27.13720402789866,
+    46.84478453138624,
+    38.48422242530977,
+    10.696108036032507,
+    11.041886752069924
+  ],
+  "calibration_surfaces": [
+    [
+      "wall_north_col",
+      [
+        250,
+        390,
+        297,
+        301
+      ]
+    ],
+    [
+      "wall_east_col",
+      [
+        0,
+        4,
+        140,
+        285
+      ]
+    ]
+  ],
+  "held_out_surfaces": [
+    {
+      "collision": "wall_south_east_col",
+      "roi_pixels": [
+        176,
+        218,
+        25,
+        30
+      ],
+      "side": null,
+      "samples": 86,
+      "median_m": 0.02503635390979575,
+      "p95_m": 0.027076642963005382
+    },
+    {
+      "collision": "wall_west_slant_col",
+      "roi_pixels": [
+        435,
+        473,
+        95,
+        257
+      ],
+      "side": null,
+      "samples": 299,
+      "median_m": 0.030663324302064865,
+      "p95_m": 0.0697834317498385
+    },
+    {
+      "collision": "wall_main_entrance_col",
+      "roi_pixels": [
+        300,
+        375,
+        0,
+        40
+      ],
+      "side": null,
+      "samples": 150,
+      "median_m": 0.02311085197330165,
+      "p95_m": 0.0605136548843199
+    },
+    {
+      "collision": "kitchen_vert_main_col",
+      "roi_pixels": [
+        107,
+        110,
+        170,
+        280
+      ],
+      "side": 1,
+      "samples": 214,
+      "median_m": 0.02145902452785098,
+      "p95_m": 0.035516607602337616
+    },
+    {
+      "collision": "kitchen_vert_main_col",
+      "roi_pixels": [
+        111,
+        114,
+        180,
+        280
+      ],
+      "side": -1,
+      "samples": 132,
+      "median_m": 0.03188851024071049,
+      "p95_m": 0.078900957294803
+    }
+  ],
+  "fit_rmse_m": 0.032792734696810974,
+  "limits": "Approximate rigid map registration, 0.05m pixels. Held-out p95 <=0.10m is an empirical geometry check, not a bound everywhere or exact ground truth. Local SLAM deformation remains.",
+  "input_hashes": {
+    "src/amr_navigation/maps/restaurant_main.pgm": "7d5edc54cb22bd0365d4f1d55b16e687b1ba9ee4a861796dfccb10e1b76d582d",
+    "src/amr_navigation/maps/restaurant_main.yaml": "3b7c3d3d7a8b352abb86449bcc708aa7a1d6e0efa622318fa9939daa98a265f8",
+    "src/amr_gazebo/worlds/restaurant_blueprint.world": "76fe2781291b92a3c6e9ea3b0a608ed1ceb9e4114926519dad7ab0a5a6ad00f7"
+  }
+}

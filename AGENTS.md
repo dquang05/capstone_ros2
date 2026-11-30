@@ -10,7 +10,7 @@ This ROS 2 Jazzy / Gazebo Harmonic workspace simulates a food-delivery AMR. Five
 - `amr_navigation`: Nav2/SLAM configuration, maps, and table dispatch.
 - `amr_bringup`: integrated launches and RViz configurations.
 
-Package tests live in `src/<package>/test/`. Validation tools and tests are under `scripts/{ekf,navigation,slam}_validation/`; engineering references are in `docs/`. Generated `build/`, `install/`, `log/`, `benchmark/`, and `report/` directories are ignored.
+Package tests live in `src/<package>/test/`. Tracked validation tools are under `scripts/{ekf,navigation,slam,wheel_track}_validation/`. Engineering references are in `docs/`. Generated `build/`, `install/`, `log/`, `benchmark/`, and `report/` directories are ignored.
 
 ## Build, Test, and Development Commands
 
@@ -18,23 +18,23 @@ Run from the repository root; source the underlay before building and the overla
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-colcon build --symlink-install
+colcon build --base-paths src --symlink-install
 source install/setup.bash
 ros2 launch amr_bringup amr_navigation.launch.py
 ```
 
 - Add `--packages-select amr_gazebo` to build only that package.
 - `ros2 launch amr_bringup amr_slam.launch.py` starts mapping.
-- `colcon test` runs package tests; `colcon test-result --verbose` reports failures.
-- `python3 -m unittest discover -s scripts/ekf_validation -p 'test_*.py'` runs synthetic EKF analysis tests.
+- `colcon test --base-paths src` runs package tests; `colcon test-result --verbose` reports failures.
+- `PYTHONPATH=src/amr_gazebo python3 -m pytest src/amr_gazebo/test/test_wheel_limiter.py -q` runs ROS-independent wheel-limiter tests. Run each script suite in a separate Python process; see `scripts/README.md`.
 
 Register new assets and executables in the owning package's `setup.py`, declare dependencies in `package.xml`, and rebuild.
 
 ## Coding Style & Naming Conventions
 
-Use four-space Python indentation, `snake_case` functions/modules, and `PascalCase` classes. Package checks use `ament_flake8` and `ament_pep257`. Keep package names prefixed with `amr_` and launch filenames ending in `.launch.py`. ROS nodes should inherit from `Node`, use ROS logging, and clean up on shutdown.
+Scripts use Black with a 99-character line target. Write comments and documentation in English. Use four-space Python indentation, `snake_case` functions/modules, and `PascalCase` classes. Package checks use `ament_flake8` and `ament_pep257`. Keep package names prefixed with `amr_` and launch filenames ending in `.launch.py`. ROS nodes should inherit from `Node`, use ROS logging, and clean up on shutdown.
 
-Follow SI units and the `map → odom → base_footprint → base_link` frame hierarchy. Use simple collision geometry and analytical inertia macros. See `docs/WORKSPACE_STANDARDS_AND_WORKFLOW.md` for modeling rules.
+Follow SI units and the `map → odom → base_footprint → base_link` frame hierarchy. Use simple collision geometry and analytical inertia macros. See `CONTRIBUTING.md` and `docs/SOLIDWORKS_TO_ROS2_IMPORT_GUIDE.md` for modeling rules.
 
 ## Testing Guidelines
 
