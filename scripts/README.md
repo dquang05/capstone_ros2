@@ -18,6 +18,7 @@ configuration remain under `src/`.
 | [navigation_validation](../docs/AMCL_KIDNAPPED_RECOVERY.md) | Bounded relocalization after manual kidnapping | `run_kidnapped.py` | Acquires recovery gate and publishes rotation commands |
 | [slam_validation](slam_validation/README.md) | Manual mapping capture and offline map geometry evaluation | `run_mapping.py`, `evaluate_map.py` | Mapping runner owns teleoperation; evaluator reads saved inputs |
 | [wheel_track_validation](wheel_track_validation/README.md) | Effective wheel separation calibration | `run_test.py` | Starts an isolated Gazebo trial and sends direct drive commands |
+| [mechanical_validation](mechanical_validation/README.md) | Longitudinal braking and circular-motion attitude measurements | `run_test.py` | Steps an isolated flat-floor trial with the source wheel limiter; no Nav2 |
 
 Live trials must have a single command owner. Navigation recording is distinct
 from kidnapped recovery: exiting the navigation recorder does not stop the robot.
@@ -38,7 +39,7 @@ Run each suite in a separate Python process; directories have local modules
 with overlapping names such as `run_test.py`:
 
 ```bash
-for suite in ekf_validation navigation_validation slam_validation wheel_track_validation; do
+for suite in ekf_validation navigation_validation slam_validation wheel_track_validation mechanical_validation; do
   python3 -m unittest discover -s "scripts/$suite" -p 'test_*.py' || break
 done
 ```
