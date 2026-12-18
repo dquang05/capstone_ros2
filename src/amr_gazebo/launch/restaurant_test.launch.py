@@ -16,13 +16,17 @@ Usage:
 """
 
 import os
+from uuid import uuid4
 
 from ament_index_python.packages import get_package_share_directory
+from amr_gazebo.world_clock import WorldClockTopic
 from launch import LaunchDescription
 from launch.actions import (
     AppendEnvironmentVariable,
     DeclareLaunchArgument,
+    GroupAction,
     IncludeLaunchDescription,
+    SetEnvironmentVariable,
 )
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -44,6 +48,7 @@ def generate_launch_description():
     # Launch configuration variables
     use_sim_time = LaunchConfiguration('use_sim_time')
     world = LaunchConfiguration('world')
+    gz_partition = LaunchConfiguration('gz_partition')
     gui = LaunchConfiguration('gui')
     spawn_robot = LaunchConfiguration('spawn_robot')
     x_pose = LaunchConfiguration('x_pose')
@@ -183,13 +188,14 @@ def generate_launch_description():
     )
 
     # ROS-Gz Bridge: Bidirectional topic translation
+    clock_topic = WorldClockTopic(world)
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
         name='ros_gz_bridge',
         output='screen',
         arguments=[
-            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+            [clock_topic, '@rosgraph_msgs/msg/Clock[gz.msgs.Clock'],
             '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
             '/imu/data@sensor_msgs/msg/Imu[gz.msgs.IMU',
             '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
@@ -197,7 +203,7 @@ def generate_launch_description():
             '/ground_truth/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
             '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
         ],
-        remappings=[('/cmd_vel', '/cmd_vel_limited')],
+        remappings=[(clock_topic, '/clock'), ('/cmd_vel', '/cmd_vel_limited')],
         condition=IfCondition(spawn_robot),
     )
 
@@ -215,11 +221,19 @@ def generate_launch_description():
             declare_y_pose_cmd,
             declare_z_pose_cmd,
             declare_yaw_pose_cmd,
+            DeclareLaunchArgument(
+                'gz_partition',
+                default_value='amr_' + uuid4().hex,
+                description='Gazebo Transport partition for the server, spawner, and bridge',
+            ),
             robot_state_publisher_node,
-            gazebo_sim_gui,
-            gazebo_sim_headless,
-            spawn_amr,
             wheel_limiter,
-            bridge,
+            GroupAction([
+                SetEnvironmentVariable('GZ_PARTITION', gz_partition),
+                gazebo_sim_gui,
+                gazebo_sim_headless,
+                spawn_amr,
+                bridge,
+            ]),
         ]
     )

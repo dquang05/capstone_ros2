@@ -23,3 +23,16 @@ Its defaults are Python constructor values, not declared ROS parameters.
 A stale command ramps to zero rather than performing an emergency stop.
 
 See the [workspace README](../../README.md) and [architecture](../../docs/ARCHITECTURE.md).
+
+The bridge reads the selected SDF world's name and forwards its explicit
+`/world/<name>/clock` topic to ROS `/clock`. This also applies to a custom
+`world:=...` path. It does not rely on Gazebo publishing a global `/clock`
+alias. If EKF remains at `Waiting for clock to start...`, verify ROS `/clock`
+contains advancing timestamps before investigating odometry or scan queues.
+
+Each launch uses a fresh Gazebo Transport partition so an older server with the
+same world name cannot feed clock, sensor, or command traffic to the new bridge.
+For Gazebo CLI commands from another terminal, start the simulation with
+`gz_partition:=amr_debug` and run the CLI with `GZ_PARTITION=amr_debug`. Use a
+single bringup per ROS domain because ROS topics such as `/clock` are shared
+within that domain.
