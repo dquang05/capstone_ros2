@@ -52,8 +52,19 @@ ros2 run amr_navigation dispatch_table --help
 
 The installed module is the implementation; the source-tree script is only a
 wrapper. The dispatcher loads `restaurant_tables.yaml`, submits map-frame goals,
-and tries configured fallback IDs after failures. Waiting time can be overridden
-with `--wait`. Home (ID 0) is a navigation destination, not a charging procedure.
+and tries configured fallback IDs after failures. After arriving at a table,
+type `s` and press Enter to confirm food collection. The dispatcher then waits
+three seconds before returning success. `--wait` changes the delay after
+confirmation. Arrival at the configured home destination (default ID 0)
+completes immediately. To serve two tables and then return home:
+
+```bash
+ros2 run amr_navigation dispatch_table 1 && \
+ros2 run amr_navigation dispatch_table 2 && \
+ros2 run amr_navigation dispatch_table --home
+```
+
+Confirm each delivery in the same terminal, including at fallback stops.
 The catalog lists configured positions, not live table-occupancy detection.
 
 ### Configured table catalog

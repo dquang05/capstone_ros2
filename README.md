@@ -118,6 +118,9 @@ ros2 run amr_navigation dispatch_table --home
 
 The dispatcher uses map-frame poses in `restaurant_tables.yaml` (IDs 0–20).
 If a destination fails, it attempts configured fallback tables in that group.
+At a table, type `s` and press Enter to confirm food collection. The dispatcher
+waits three seconds after confirmation before completing the delivery. Home
+arrival completes without confirmation.
 The home command navigates to ID 0; it does not implement physical charging
 or contact docking. See [Operation guide](docs/LAUNCH_COMMANDS_GUIDE.md).
 
