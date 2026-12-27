@@ -45,7 +45,7 @@ closure; that needs separate evidence.
 
 AMCL uses `nav2_amcl::DifferentialMotionModel` to propagate pose hypotheses
 and `likelihood_field` to compare scan endpoints with the static map. Adaptive
-sampling varies the particle count within the configured 500–2000 range.
+sampling varies the particle count within the configured 500–3000 range.
 Measurement updates depend on scan arrival and the 0.15 m / 0.10 rad movement
 thresholds, not `save_pose_rate`.
 
@@ -76,7 +76,13 @@ its existence does not prove a behavior tree calls its SmoothPath action.
 Planner tolerance (0.5 m) and controller goal tolerance (0.05 m / 5°) serve
 different stages; do not substitute one for the other.
 
-## Local control: DWB
+## Local control: Rotation Shim and DWB
+
+For each new goal, Rotation Shim samples the path 0.50 m ahead. If the initial
+heading error exceeds 45 degrees, it requests an in-place turn until the error
+falls below 10 degrees. The target rate is 0.80 rad/s with a 1.818 rad/s²
+acceleration limit and a 1 s collision projection. Replanning to the same
+goal does not restart this alignment. DWB handles final goal orientation.
 
 DWB evaluates candidate velocity trajectories against the local costmap and
 transformed global path. The configured sampling counts are 20 forward,

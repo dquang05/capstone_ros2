@@ -27,9 +27,9 @@ confirms the robot has stopped. After `GATE HELD`, pause Gazebo, move the whole
 `k`. Do not move individual links or inject `/initialpose` after kidnapping.
 Global localization is initialized uniformly through AMCL's native service.
 
-This profile overlays AMCL maximum particles from 2000 to 3000 and overlays
-EKF to disable direct IMU yaw. Other AMCL settings come from the base Nav2
-YAML. Standard navigation does not automatically use these overlays.
+Both standard navigation and the benchmark use 500–3000 AMCL particles.
+The benchmark explicitly sets these bounds and disables direct IMU yaw
+fusion in the EKF. Other AMCL settings come from the base Nav2 YAML.
 
 ## Command ownership and budgets
 

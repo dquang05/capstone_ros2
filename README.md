@@ -44,6 +44,7 @@ See [Architecture](docs/ARCHITECTURE.md) for topic ownership and configuration b
 | [amr_description](src/amr_description/README.md) | Robot geometry, frames, and inertia | `urdf/`, `meshes/visual/`, `display.launch.py` |
 | [amr_gazebo](src/amr_gazebo/README.md) | Worlds, spawning, bridge, wheel limiting | `restaurant_main.launch.py`, `restaurant_test.launch.py` |
 | [amr_localization](src/amr_localization/README.md) | EKF sensor fusion | `config/ekf.yaml`, `ekf.launch.py` |
+| [amr_bt_nodes](src/amr_bt_nodes/) | Optional Nav2 localization guard | `src/localization_guard.cpp` |
 | [amr_navigation](src/amr_navigation/README.md) | SLAM, Nav2, maps, mission dispatch | `config/`, `maps/`, `dispatch_table` |
 | [amr_bringup](src/amr_bringup/README.md) | Integrated launch orchestration and RViz | `amr_navigation.launch.py`, `amr_slam.launch.py` |
 

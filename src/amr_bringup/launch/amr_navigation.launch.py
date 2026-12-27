@@ -109,6 +109,7 @@ def generate_launch_description():
         launch_arguments={
             'use_sim_time': use_sim_time,
             'map': map_yaml_file,
+            'auto_relocalization': LaunchConfiguration('auto_relocalization'),
         }.items(),
     )
 
@@ -127,6 +128,7 @@ def generate_launch_description():
     return LaunchDescription(
         [
             declare_use_sim_time,
+            DeclareLaunchArgument('auto_relocalization', default_value='false'),
             declare_gui,
             declare_rviz,
             declare_world_type,

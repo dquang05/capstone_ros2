@@ -29,7 +29,9 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'mission_relay = amr_navigation.mission_relay:main',
             'dispatch_table = amr_navigation.dispatch_table:main',
+            'localization_supervisor = amr_navigation.localization_supervisor:main',
         ],
     },
 )

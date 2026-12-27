@@ -1,5 +1,6 @@
 """Cross-layer motion limits derived from the actual calibrated drive track."""
 
+import math
 from pathlib import Path
 import runpy
 import unittest
@@ -46,6 +47,19 @@ class MotionLimitTests(unittest.TestCase):
             )
         behavior = self.config["behavior_server"]["ros__parameters"]
         self.assertAlmostEqual(behavior["rotational_acc_lim"], angular)
+
+    def test_rotation_shim_handoff_and_limits(self):
+        c = self.config["controller_server"]["ros__parameters"]["FollowPath"]
+        self.assertEqual(c["plugin"], "nav2_rotation_shim_controller::RotationShimController")
+        self.assertEqual(c["primary_controller"], "dwb_core::DWBLocalPlanner")
+        self.assertTrue(c["rotate_to_heading_once"])
+        self.assertFalse(c["rotate_to_goal_heading"])
+        self.assertFalse(c["use_path_orientations"])
+        self.assertAlmostEqual(c["angular_dist_threshold"], math.radians(45))
+        self.assertAlmostEqual(c["angular_disengage_threshold"], math.radians(10))
+        self.assertAlmostEqual(c["forward_sampling_distance"], 0.5)
+        self.assertAlmostEqual(c["rotate_to_heading_angular_vel"], c["max_vel_theta"])
+        self.assertAlmostEqual(c["max_angular_accel"], c["acc_lim_theta"])
 
     def test_navigation_translation_cap_matches_smoother(self):
         controller = self.config["controller_server"]["ros__parameters"]["FollowPath"]

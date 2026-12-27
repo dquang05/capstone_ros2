@@ -1,6 +1,6 @@
 ### Autonomous Navigation (Nav2) Configuration for Food Delivery AMR ###
 # Global Planner: Smac Planner 2D (Cost-aware A* with Gradient Path Smoother)
-# Local Controller: DWB (dwb_core::DWBLocalPlanner)
+# Local Controller: Rotation Shim with DWB
 # Wheel tangential acceleration <= 0.50 m/s^2; effective track 0.55 m.
 # Pure translation: |a| <= 0.50; pure rotation: |alpha| <= 1.818181818 rad/s^2.
 # Combined commands require |a| + 0.275*|alpha| <= 0.50 (wheel limiter).
@@ -24,7 +24,7 @@ amcl:
     laser_min_range: 0.15
     laser_model_type: "likelihood_field"
     max_beams: 120
-    max_particles: 2000
+    max_particles: 3000
     min_particles: 500
     odom_frame_id: "odom"
     pf_err: 0.05
@@ -99,7 +99,20 @@ controller_server:
     # Strictly using DWB with Anti-Spill Acceleration & Dynamic Window Limits
     # =========================================================================
     FollowPath:
-      plugin: "dwb_core::DWBLocalPlanner"
+      plugin: "nav2_rotation_shim_controller::RotationShimController"
+      primary_controller: "dwb_core::DWBLocalPlanner"
+      # Align with the first path segment once per new goal, not on every replan.
+      rotate_to_heading_once: true
+      use_path_orientations: false
+      forward_sampling_distance: 0.50
+      angular_dist_threshold: 0.7853981633974483  # 45 degrees
+      angular_disengage_threshold: 0.17453292519943295  # 10 degrees
+      rotate_to_heading_angular_vel: 0.80
+      max_angular_accel: 1.8181818181818181
+      simulate_ahead_time: 1.0
+      rotate_to_goal_heading: false  # DWB retains final alignment.
+
+      # DWB shares the FollowPath parameter namespace.
       xy_goal_tolerance: 0.05  # RotateToGoal position window matches the goal checker
       debug_trajectory_details: True
       min_vel_x: 0.0

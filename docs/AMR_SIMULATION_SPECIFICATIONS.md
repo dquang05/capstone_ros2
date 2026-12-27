@@ -102,7 +102,7 @@ Source: [nav2_params.yaml](../src/amr_navigation/config/nav2_params.yaml).
 
 | Component | Selected settings |
 |---|---|
-| AMCL | DifferentialMotionModel, `likelihood_field`, 500–2000 particles, 120 beams |
+| AMCL | DifferentialMotionModel, `likelihood_field`, 500–3000 particles, 120 beams |
 | Global costmap | `map`, 0.05 m resolution, update/publish 1 Hz, static + obstacle + inflation |
 | Local costmap | `odom`, rolling 4 × 4 m, 0.05 m resolution, update 5 Hz / publish 2 Hz |
 | Footprint | Four vertices at (±0.30, ±0.30) m in both costmaps |
