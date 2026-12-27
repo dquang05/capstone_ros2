@@ -288,7 +288,12 @@ def evaluate(output):
             if mask.any():
                 summary["lap_wheel_odom_mean_speed_m_s"] = float(np.mean(wheel[mask, 8]))
                 summary["lap_wheel_odom_mean_yaw_rate_rad_s"] = float(np.mean(wheel[mask, 13]))
-        accepted = summary["steady_lap_verified"] and settled and upright
+        if meta.get("targets", {}).get("outer_wheel_rpm") is not None:
+            add_joint_metrics(output, meta, data, summary, times)
+        if "wheel_steady_start" in times:
+            accepted = summary["pivot_lap_verified"] and settled and upright
+        else:
+            accepted = summary["steady_lap_verified"] and settled and upright
         if not summary["steady_lap_verified"]:
             summary["warnings"].append(
                 "Complete commanded lap is not a verified steady target lap within 2% tolerances; do not claim target tracking."
@@ -301,8 +306,6 @@ def evaluate(output):
     if not accepted:
         summary["status"] = "MOTION_REQUIREMENTS_NOT_MET"
         summary["warnings"].append("Target motion or stationary/upright final condition not met")
-    if meta.get("targets", {}).get("outer_wheel_rpm") is not None:
-        add_joint_metrics(output, meta, data, summary, times)
     write_columns(output / "measurements.csv", data)
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     return summary, data, times
@@ -336,6 +339,14 @@ def add_joint_metrics(output, meta, data, summary, times):
         data["sim_time_s"] <= times.get("lap_complete", -math.inf)
     )
     target = meta["targets"]["outer_wheel_rpm"]
+    if meta["targets"].get("inner_wheel_rpm") == 0:
+        summary["inner_wheel_command_peak_abs_rpm"] = float(
+            np.max(np.abs(data["wheel_left_command_rpm"]))
+        )
+        inner = data["wheel_left_joint_rpm"]
+        summary["inner_wheel_joint_peak_abs_rpm"] = (
+            float(np.nanmax(np.abs(inner))) if np.isfinite(inner).any() else None
+        )
     summary["outer_wheel_command_peak_rpm"] = float(np.max(data["wheel_right_command_rpm"]))
     reached = np.abs(data["wheel_right_command_rpm"] - target) < 1e-6
     summary["outer_wheel_command_target_verified"] = bool(reached.any())
@@ -348,6 +359,15 @@ def add_joint_metrics(output, meta, data, summary, times):
     summary["outer_wheel_command_held_during_lap"] = bool(
         command_lap.any() and np.all(reached[command_lap])
     )
+    if "wheel_steady_start" in times:
+        tolerance = meta["acceptance"]["joint_tolerance_rpm"]
+        summary["pivot_lap_verified"] = bool(
+            summary["complete_lap_verified"]
+            and summary["outer_wheel_command_held_during_lap"]
+            and summary["inner_wheel_command_peak_abs_rpm"] <= 1e-6
+            and np.all(np.abs(data["wheel_left_joint_rpm"][lap]) <= tolerance)
+            and np.all(np.abs(data["wheel_right_joint_rpm"][lap] - target) <= tolerance)
+        )
     summary["body_target_pair_within_2percent"] = bool(
         summary["complete_lap_verified"]
         and summary["lap_max_abs_speed_error_m_s"] <= 0.02 * meta["targets"]["v_m_s"]

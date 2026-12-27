@@ -87,7 +87,14 @@ def generate(output):
                 writer.writerow([k, v])
         for k, v in fit.items():
             writer.writerow(["circle_fit_" + k, v])
-    (output / "RESULTS.md").write_text(f"""# Lateral trial at a 200 rpm outer-wheel command
+    pivot_metrics = ""
+    if target.get("inner_wheel_rpm") == 0:
+        pivot_metrics = (
+            f"| Pivot lap verified at both shaft targets | {summary.get('pivot_lap_verified', 'UNVERIFIED')} |\n"
+            f"| Peak absolute inner command (rpm) | {summary['inner_wheel_command_peak_abs_rpm']} |\n"
+            f"| Peak absolute inner joint speed (rpm) | {summary['inner_wheel_joint_peak_abs_rpm']} |\n"
+        )
+    (output / "RESULTS.md").write_text(f"""# Lateral trial at a {target['outer_wheel_rpm']:g} rpm outer-wheel command
 
 Mass: {meta['model']['mass_kg']} kg. COM: {meta['model']['com_base_footprint_m']} m.
 No added payload. Source inertias, contacts, gravity, effective track and
@@ -109,7 +116,7 @@ per-wheel acceleration/deceleration=0.50 m/s². This is a trial-local override.
 
 | Metric | Value |
 |---|---:|
-| Maximum outer-wheel command (rpm) | {summary['outer_wheel_command_peak_rpm']:.6f} |
+{pivot_metrics}| Maximum outer-wheel command (rpm) | {summary['outer_wheel_command_peak_rpm']:.6f} |
 | Mean outer-wheel joint speed in lap (rpm) | {summary['outer_wheel_joint_mean_rpm']} |
 | Joint sample coverage in lap | {summary['joint_velocity_coverage_lap']:.6f} |
 | Lap mean forward speed (m/s) | {summary['lap_mean_speed_m_s']:.6f} |

@@ -97,6 +97,16 @@ class JointDecoderTests(unittest.TestCase):
 
 
 class CommandBoundaryTests(unittest.TestCase):
+    def test_pivot_requires_continuous_joint_feedback(self):
+        from run_test import pivot_ready
+
+        rows = [[i * 0.004, 0, 0, 0, 200 * math.pi / 30] for i in range(126)]
+        self.assertTrue(pivot_ready(rows, 0.5, 200, 0.1, 0.5))
+        self.assertFalse(pivot_ready(rows[1:], 0.5, 200, 0.1, 0.5))
+        self.assertFalse(pivot_ready(rows[:-3], 0.5, 200, 0.1, 0.5))
+        rows[42][2] = 1
+        self.assertFalse(pivot_ready(rows, 0.5, 200, 0.1, 0.5))
+
     def test_brake_endpoint_does_not_erase_outer_target_attainment(self):
         import tempfile
         from pathlib import Path

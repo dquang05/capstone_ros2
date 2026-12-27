@@ -113,7 +113,24 @@ def save_csv(path, header, rows):
         writer.writerows(rows)
 
 
-def run(scenario, output, step, outer_wheel_rpm=None, effective_track=None):
+def pivot_ready(joints, now, rpm, tolerance, dwell):
+    """Check both shafts over a continuous interval ending at the pose stamp."""
+    previous = now
+    for stamp, _, left, _, right in reversed(joints):
+        if stamp > now:
+            continue
+        if previous - stamp > 0.008 + 1e-8:
+            return False
+        if not (abs(left * 30 / math.pi) <= tolerance and
+                abs(right * 30 / math.pi - rpm) <= tolerance):
+            return False
+        if stamp <= now - dwell + 1e-8:
+            return True
+        previous = stamp
+    return False
+
+
+def run(scenario, output, step, outer_wheel_rpm=None, effective_track=None, pivot=False):
     """Step Gazebo in 0.02 s batches, with a command issued before each batch."""
     output.mkdir(parents=True, exist_ok=False)
     os.environ["GZ_PARTITION"] = "mechanical_" + uuid.uuid4().hex
@@ -128,6 +145,9 @@ def run(scenario, output, step, outer_wheel_rpm=None, effective_track=None):
     drive_track = audit["geometry"]["drive_track_m"]
     wheel_max = 1.0 if outer_wheel_rpm is None else 2 * math.pi * outer_wheel_rpm / 60 * 0.075
     target_v = 1.0 if outer_wheel_rpm is not None or scenario == "longitudinal" else 0.75
+    if pivot:
+        # With the left wheel stationary the axle midpoint moves at half the right speed.
+        target_v = wheel_max / 2
     target_w = (
         2 * (wheel_max - target_v) / drive_track
         if outer_wheel_rpm is not None
@@ -193,6 +213,9 @@ def run(scenario, output, step, outer_wheel_rpm=None, effective_track=None):
             "Gravity is 9.8 m/s2 as in the reused flat world; thesis thresholds are retained as supplied, not recomputed.",
         ],
     }
+    if pivot:
+        metadata["targets"]["inner_wheel_rpm"] = 0.0
+        metadata["acceptance"]["joint_tolerance_rpm"] = 0.1
     (output / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(
         f"{scenario}: mass={audit['mass_kg']:.3f} kg, COM={audit['com_base_footprint_m']} m",
@@ -321,6 +344,20 @@ def run(scenario, output, step, outer_wheel_rpm=None, effective_track=None):
                     phase, phase_start, stable_since = "accelerating", now, None
                 elif now - initial > 8:
                     raise RuntimeError("Robot did not settle before motion")
+            elif phase == "accelerating" and pivot:
+                with lock:
+                    ready = pivot_ready(
+                        joint_rows, now, outer_wheel_rpm,
+                        metadata["acceptance"]["joint_tolerance_rpm"],
+                        metadata["acceptance"]["steady_dwell_s"],
+                    )
+                if ready:
+                    mark("wheel_steady_start", now, accumulated_yaw_rad=accumulated_yaw)
+                    mark("lap_start", now, criterion="both measured shaft speeds")
+                    lap_start_yaw = accumulated_yaw
+                    phase, phase_start = "holding", now
+                elif now - phase_start > 10:
+                    raise RuntimeError("Wheel speeds failed to settle before the pivot lap")
             elif phase == "accelerating":
                 on_target = (
                     abs(v_actual - 1.0) <= 0.01
@@ -471,10 +508,13 @@ def main():
     parser.add_argument(
         "--outer-wheel-rpm",
         type=float,
-        help="Lateral-only override: v=1 m/s and outer-wheel target/limit at this RPM",
+        help="Lateral outer-wheel target and limit in rpm (body speed 1 m/s unless pivoting)",
     )
+    parser.add_argument("--pivot", action="store_true", help="Command the inner wheel at zero rpm")
     parser.add_argument("--effective-track", type=float, help="Trial-local DiffDrive/limiter track override for the lateral RPM profile")
     args = parser.parse_args()
+    if args.pivot and args.outer_wheel_rpm is None:
+        parser.error("--pivot requires --outer-wheel-rpm")
     if args.effective_track is not None and (args.scenario != "lateral" or args.outer_wheel_rpm is None
                                            or not math.isfinite(args.effective_track) or args.effective_track <= 0):
         parser.error("--effective-track requires the lateral RPM profile and a positive finite track")
@@ -506,7 +546,7 @@ def main():
 
         generate(args.output)
     else:
-        run(args.scenario, args.output, args.step, args.outer_wheel_rpm, args.effective_track)
+        run(args.scenario, args.output, args.step, args.outer_wheel_rpm, args.effective_track, args.pivot)
         if args.outer_wheel_rpm is not None:
             from plot_lateral import generate
 

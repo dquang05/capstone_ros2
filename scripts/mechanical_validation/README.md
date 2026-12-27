@@ -174,3 +174,18 @@ The source URDF snapshot retains its original plugin value; world.sdf and
 metadata.json record the effective override actually used. With outer speed
 200 rpm and v=1.0 m/s, a 0.50 m track gives omega=2.283185307 rad/s. Wheel
 speed targets stay identical to the 0.55 m trial; the body yaw target changes.
+
+### Pivot about the inner wheel
+
+```bash
+python3 scripts/mechanical_validation/run_test.py --scenario lateral \
+  --pivot --outer-wheel-rpm 200 --effective-track 0.50 \
+  --output benchmark/mechanical/pivot_0_200rpm
+```
+
+The left wheel receives zero rpm throughout. The right wheel ramps at
+0.50 m/s² to 200 rpm. The lap starts after both measured shaft speeds stay
+within 0.1 rpm of their targets for 0.5 simulation seconds. Braking starts
+at the first pose sample covering at least 360° of accumulated yaw.
+`pivot_lap_verified` checks wheel tracking and lap completion. The separate
+2% body tracking check reports deviations from ideal differential kinematics.
