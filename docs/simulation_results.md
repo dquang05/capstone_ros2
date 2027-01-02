@@ -1,9 +1,9 @@
 # Graduation thesis simulation results
 
 These measurements come from Chapter 4 of *Design of an Autonomous Food
-Delivery Robot for a Pizza Restaurant*. They describe the experimental setup
-used in the thesis. The supplementary analysis uses retained recordings
-that can be matched to individual trials.
+Delivery Robot for a Pizza Restaurant*. The recovery analysis uses recorded
+samples from all five thesis trials. The screenshots are from the thesis
+simulation study.
 
 ## Occupancy-grid mapping
 
@@ -18,6 +18,8 @@ already preserves the full mapping table. Its **Map → world** column contains
 the three thesis metrics for this map. The additional reverse-direction and
 coverage statistics are reported in that record. The directional measurements
 describe boundary placement for this environment and alignment.
+
+![Gazebo restaurant layout beside the reconstructed occupancy grid in RViz](assets/images/restaurant-mapping.jpeg)
 
 ## Autonomous navigation
 
@@ -40,12 +42,18 @@ and **4.35°**. Global-path tracking RMSE ranged from **36.0 to 70.3 mm**.
 A separate scenario introduced a stationary obstacle after mapping. The
 simulated robot detected it, updated the costmap, and replanned around it.
 
+| Original route | Replanned route |
+|---|---|
+| ![Gazebo and RViz showing the original route before the stationary obstacle](assets/images/navigation-before-obstacle.jpeg) | ![Gazebo and RViz showing the route around the newly introduced obstacle](assets/images/navigation-replanned.jpeg) |
+
 ## Recovery from an incorrect initial pose
 
 In Section 4.3.3, Table 4.4, the robot started at a different simulated
 location from its assumed Home pose. It rotated slowly in place to gather
 LiDAR observations. AMCL updated its pose hypotheses against the saved map.
 The estimated pose was evaluated independently against Gazebo ground truth.
+The archived runs record an operator relocation marker before global AMCL
+reinitialization, then a separate internal convergence and stop confirmation.
 
 Acceptance required final position error **below 50 mm**, heading error
 **below 5°**, and recovery within **120 s**.
@@ -59,63 +67,85 @@ Acceptance required final position error **below 50 mm**, heading error
 | 5 | 21.596 | 197.78 | 41.18 | 0.030 |
 
 All **5/5** trials met the criteria before accumulating a full rotation.
-Mean recovery took **23.75 s**, with a **34.192 s** maximum. Maximum final
-position and heading errors were **41.18 mm** and **0.871°**. These trials
-characterize recovery from a wrong starting pose under the recorded conditions.
+Mean recovery completion was **23.746 s** from the recordings (**23.75 s** in
+the thesis summary), with a **34.192 s** maximum. Maximum final position and
+heading errors were **41.18 mm** and **0.871°**.
+
+| Initial pose mismatch | Global AMCL particle distribution | Recovered pose |
+|---|---|---|
+| ![Gazebo robot position and the initial AMCL estimate in RViz](assets/images/recovery-initial-pose.jpeg) | ![RViz shows AMCL particles distributed across the occupancy grid](assets/images/recovery-particle-cloud.jpeg) | ![The localized robot pose in RViz after recovery](assets/images/recovery-localized.jpeg) |
 
 ### Initial convergence and recovery completion
 
-Figure 4.14, the historical Trial 1 plot, shows position error of about
-5.4 m at 3 s. In the first recorded trial, AMCL reduced the initial position
-error from approximately 16 m to around 0.1 m within the first
-5 seconds. The recovery procedure continued to refine the pose
-estimate and satisfy the convergence requirements. Trial 1 completed at
-20.192 s. The plot supports an approximate position-only observation.
+Times are elapsed simulation seconds from `recovery_start_sim_s`, after
+the global AMCL reinitialization request completed. The evaluation ends at
+`validation_window_end_sim_s`. Each crossing is the first recorded sample
+that meets the strict threshold. **Sustained** is the earliest qualifying
+sample after which all remaining valid samples through that endpoint also
+meet the threshold. Crossing times use sample timestamps directly.
 
-Raw recordings could be matched to Trials 3–5 by their reported completion
-times and both final pose errors. No matching raw recording was identified
-for Trial 1 or 2. The supplementary times below are simulation seconds
-elapsed from the recorded `recovery_start_sim_s`, after the global AMCL
-reinitialization request completed. The endpoint is the last sample in
-each run's recorded stationary validation window.
+| Trial | First position < 100 mm (s) | Sustained position < 100 mm (s) | First position < 50 mm and heading < 5° (s) | Recovery completion (s) |
+|---:|---:|---:|---:|---:|
+| 1 | 6.964 | 6.964 | 13.264 | 20.192 |
+| 2 | 26.968 | 26.968 | 29.668 | 34.192 |
+| 3 | 5.788 | 5.788 | 8.488 | 21.920 |
+| 4 | 15.400 | 15.400 | 19.100 | 20.828 |
+| 5 | 5.664 | 6.864 | 12.864 | 21.596 |
+| **Mean** | **12.157** | **12.397** | **16.677** | **23.746** |
 
-| Trial | First position < 100 mm (s) | Position later ≥ 100 mm | Sustained position < 100 mm (s) | First position < 100 mm and heading < 5° (s) | Both thresholds sustained (s) |
-|---:|---:|---|---:|---:|---:|
-| 1 | — | — | — | — | — |
-| 2 | — | — | — | — | — |
-| 3 | 5.788 | No | 5.788 | 5.788 | 5.788 |
-| 4 | 15.400 | No | 15.400 | 15.400 | 15.400 |
-| 5 | 5.664 | Yes, 105.4 mm at 6.264 s | 6.864 | 5.664 | 6.864 |
-| Mean (3 matched trials) | 8.951 | — | 9.351 | 8.951 | 9.351 |
+The median first crossing below 100 mm was **6.964 s**. Trial 5 was the
+only trial that crossed back above 100 mm, reaching **105.4 mm at 6.264 s**.
+In Trial 1, position error fell from about 16 m to **116.1 mm at 4.564 s**
+before the strict 100 mm crossing at **6.964 s**.
 
-The analysis compared each map-frame AMCL sample with Gazebo ground truth
-transformed by the run's recorded world-to-map survey. It used the
-[benchmark's interpolation method](../scripts/navigation_validation/goal_accuracy.py)
-with exact timestamps or brackets of at most 0.10 s. The recomputed
-stationary errors matched the archived validation rows. The archived world
-hash differs from the current checkout. The calculation uses the registration
-recorded with the trials.
+![Horizontal dot plot comparing the first 100 mm crossing, first simultaneous 50 mm and 5° crossing, and recovery completion](assets/plots/recovery_timing.svg)
 
-**Sustained** is the start of the final uninterrupted series of qualifying
-samples through the validation endpoint, spanning at least 5 s with at least
-five observations and gaps of at most 1.5 s. The time is the first qualifying
-sample in that series. Values between sample times are unobserved.
+Recovery completion records the controller's internal convergence decision.
+For example, Trial 1 completed at **20.192 s** and confirmed standstill at
+**20.692 s**. Independent ground-truth validation then checks the stationary
+window against the historical acceptance thresholds.
 
-The 100 mm crossing is a supplementary position metric. The recovery
-procedure uses internal localization evidence to decide when to stop
-rotating. Independent ground-truth evaluation checks accuracy after that
-decision. The historical acceptance thresholds and the five-trial completion
-statistics remain as reported above.
+![Trial 1 full position-error history and convergence detail with distinct completion and confirmed-stop markers](assets/plots/recovery_trial_1.svg)
+
+![Absolute heading error for all five recovery trials with a 5° reference line](assets/plots/recovery_heading.svg)
+
+### Reproduce the recovery figures
+
+The [sample CSV](assets/data/recovery_samples.csv) contains **246** in-window
+samples from the five original runs in `kidnap.zip`. It records trial ID,
+elapsed simulation time, position error in millimeters, and absolute heading
+error in degrees. The [event CSV](assets/data/recovery_events.csv) contains the
+controller completion and confirmed-stop times from `metadata.json`.
+
+The extraction uses the same `localization_error.txt` time window as the
+thesis MATLAB analysis. Every included row was independently verified
+against `amcl_pose.txt` and `ground_truth_odom.txt` using the run's stored
+world-to-map registration. Ground truth was interpolated at AMCL timestamps
+with brackets up to 0.20 s, following the recorder's synchronization
+limit. The 55 stationary rows in `recovery_validation.txt` were checked
+using the tighter 0.10 s benchmark limit, and the final values matched
+`metadata.json`. The recorded world hash differs from the current checkout,
+so the calculation uses the archived registration.
+
+From the repository root, with Python 3 and Matplotlib installed, run:
+
+```bash
+python3 scripts/navigation_validation/plot_recovery.py
+```
+
+The script uses the two derived CSVs to regenerate all four SVGs, including
+the [five-trial position convergence plot](assets/plots/recovery_convergence.svg)
+shown in the README. The original archive is needed only to repeat the
+extraction and alignment checks.
 
 ## Current workspace and experimental evidence
 
 | Area | Current checkout |
 |---|---|
-| State estimation | The thesis documents the default `robot_localization` process noise covariance Q. The current [base EKF YAML](../src/amr_localization/config/ekf.yaml) sets Q explicitly, with 10 diagonal entries differing from the default in version 3.8.3. The runtime parameter snapshots for the three matched recovery runs contain the same Q as the current base YAML. Q for the other two runs is unverified. Selected validation launches apply a [no-yaw overlay](../src/amr_localization/config/ekf_no_yaw.yaml). |
+| State estimation | The thesis appendix describes the upstream default process noise covariance Q. All 225 entries in each of the five recorded `runtime_parameters.yaml` snapshots match the explicit Q in the current [base EKF YAML](../src/amr_localization/config/ekf.yaml). Ten diagonal entries differ from the upstream `robot_localization` 3.8.3 default. Selected validation launches apply a [no-yaw overlay](../src/amr_localization/config/ekf_no_yaw.yaml). |
 | Navigation limits | [Current DWB and velocity-smoother YAML](../src/amr_navigation/config/nav2_params.yaml) sets a 0.80 rad/s command limit. The larger historical peak measurements in trials 2 and 5 are preserved. Command limits and measured robot motion are different quantities. |
 | Recovery workflows | The [optional integrated supervisor](../src/amr_navigation/README.md#optional-automatic-relocalization) makes decisions from robot observations. The [current dedicated benchmark](AMCL_KIDNAPPED_RECOVERY.md) uses an operator-triggered mid-session relocation and evaluates a new stationary window after internal convergence. These workflows have their own profiles and acceptance rules. |
-| Evidence in Git | The saved [maps](../src/amr_navigation/maps/), Gazebo [worlds](../src/amr_gazebo/worlds/), [world-to-map survey](../scripts/navigation_validation/world_to_map.json), recorded engineering notes, and [validation code](../scripts/README.md) are available in the repository. |
-| Historical inputs | The original thesis PDF, flowchart, per-trial raw bags and CSVs, exact per-trial configuration snapshots, and video evidence are outside the tracked repository. Current tools generate new run artifacts under ignored `benchmark/` and `report/` directories. |
+| Evidence in Git | The saved [maps](../src/amr_navigation/maps/), Gazebo [worlds](../src/amr_gazebo/worlds/), [current world-to-map survey](../scripts/navigation_validation/world_to_map.json), [derived recovery samples](assets/data/recovery_samples.csv), and [validation code](../scripts/README.md) are available in the repository. |
 
 ## Scope and limitations
 

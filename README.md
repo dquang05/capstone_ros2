@@ -11,33 +11,34 @@ The software includes a wheel-space command limiter, an optional localization
 supervisor that can pause motion and resume planning, and benchmark tools that
 measure performance against Gazebo ground truth.
 
-The workspace is the control software and simulation for *Design of an
+This repository contains the control software and simulation for *Design of an
 Autonomous Food Delivery Robot for a Pizza Restaurant*, a Mechatronics
 Engineering graduation thesis in the Talented Engineer Program at Ho Chi Minh
 City University of Technology (HCMUT), Vietnam National University Ho Chi Minh
-City. The wider thesis covers the drive wheels, casters, suspension, motors and
-gearboxes, power distribution, battery sizing, embedded compute, LiDAR, and IMU
-selection. This repository includes a SolidWorks-derived robot model and the
-ROS 2 stack. Detailed mechanical and electrical designs are documented outside
-this workspace.
+City. The thesis also covers mechanical and electrical system design.
 
-## Simulation assets
+## Robot model
 
-Explore the [restaurant world](src/amr_gazebo/worlds/restaurant_blueprint.world),
-its [saved occupancy grid](src/amr_navigation/maps/restaurant_main.pgm) and
-[map metadata](src/amr_navigation/maps/restaurant_main.yaml), and the
-[robot model](src/amr_description/urdf/amr.urdf.xacro). The quick start opens
-Gazebo and RViz with the robot and map loaded.
+<table align="center">
+  <tr><th>SolidWorks assembly</th><th>Gazebo model</th></tr>
+  <tr>
+    <td align="center"><img src="docs/assets/images/robot-solidworks.jpeg" height="235" alt="SolidWorks assembly showing the chassis, drive wheels, and three serving trays"></td>
+    <td align="center"><img src="docs/assets/images/robot-gazebo.png" height="235" alt="Food delivery robot spawned in Gazebo with the CAD-derived body and trays"></td>
+  </tr>
+</table>
+
+The [Xacro model](src/amr_description/urdf/amr.urdf.xacro) uses SolidWorks-derived
+visual meshes, primitive collision geometry, and analytical link inertias.
 
 ## Engineering contributions
 
 | Component | Project implementation |
 |---|---|
 | Differential-drive command limiting | Convert body commands to left/right tangential speeds, apply coupled speed and acceleration limits, then return a bounded body command to the Gazebo bridge. Includes command timeout handling. [Limiter](src/amr_gazebo/amr_gazebo/wheel_limiter.py) · [ROS node](src/amr_gazebo/amr_gazebo/wheel_limiter_node.py) |
-| Localization supervision | Check scan endpoints against the saved map and combine fit with AMCL and TF evidence. Gate Nav2 velocity, check the visible swept area, and coordinate bounded rotation and AMCL service calls. Opt-in. [Supervisor](src/amr_navigation/amr_navigation/localization_supervisor.py) · [Evidence and policy](src/amr_navigation/amr_navigation/kidnapped_policy.py) |
+| Localization supervision | Check scan endpoints against the saved map and combine fit with AMCL and TF evidence. An opt-in recovery state machine gates Nav2 velocity, checks the visible swept area, and coordinates bounded rotation and AMCL service calls. [Supervisor](src/amr_navigation/amr_navigation/localization_supervisor.py) · [Evidence and policy](src/amr_navigation/amr_navigation/kidnapped_policy.py) |
 | Mission continuity | A C++ behavior-tree decorator pauses child execution when localization permission expires. A ROS action relay can retain and resend a single map-frame goal across a managed Nav2 deactivation. Opt-in. [Decorator](src/amr_bt_nodes/src/localization_guard.cpp) · [Action relay](src/amr_navigation/amr_navigation/mission_relay.py) |
 | Table delivery workflow | Resolve table IDs to map-frame poses, try configured fallback IDs on navigation failure, and wait for terminal confirmation of collection. [Dispatcher](src/amr_navigation/amr_navigation/dispatch_table.py) · [Table catalog](src/amr_navigation/config/restaurant_tables.yaml) |
-| Simulation and measurement | Model geometry and link inertial properties in Xacro using SolidWorks STL visuals and primitive collisions. Register Gazebo geometry and poses to the map for independent evaluation. [Robot parameters](src/amr_description/urdf/properties.xacro) · [Validation tools](scripts/README.md) |
+| Independent validation | Register Gazebo geometry and ground-truth poses to the map for independent scoring. Automated regression suites cover measurement, pose alignment, and recovery policy. [Validation tools](scripts/README.md) |
 
 The stack integrates Gazebo DiffDrive and simulated sensors, the
 `robot_localization` EKF, SLAM Toolbox, and Nav2. AMCL, Smac Planner 2D,
@@ -46,19 +47,33 @@ collision monitor are upstream components configured in this workspace.
 The [architecture guide](docs/ARCHITECTURE.md) maps each contribution to its
 launch profile and available checks.
 
+## Autonomous navigation
+
+![The restaurant in Gazebo beside RViz, where Nav2 displays a revised route around a stationary obstacle](docs/assets/images/navigation-replanned.jpeg)
+
+Gazebo shows the restaurant geometry. RViz shows the saved map and revised
+route after a stationary obstacle was added. The [simulation study](docs/simulation_results.md#autonomous-navigation)
+includes the original path and the replanned path.
+
 ## Graduation thesis simulation results
 
 | Experiment | Sample count | Recorded results |
 |---|---:|---|
 | Occupancy-grid mapping at 0.05 m/cell | 1 mapped environment | Map-to-world obstacle boundary deviation of **2.44 cm mean**, **5.65 cm P95**, and **8.15 cm maximum** |
 | Autonomous navigation | 5 trials | **5/5** met the final pose criteria. Maximum final errors were **94.2 mm** and **4.35°**. Global-path tracking RMSE ranged from **36.0 to 70.3 mm**. |
-| Recovery from an incorrect initial pose | 5 trials | **5/5** met the recovery criteria. Mean recovery completion time was **23.75 s**, with a **34.192 s** maximum. Maximum independently measured localization errors were **41.18 mm** and **0.871°**. |
+| Recovery from an incorrect initial pose | 5 trials | **5/5** met the recovery criteria. Median first position error below **100 mm** was at **6.964 s**. Mean recovery completion was **23.75 s**. Maximum final localization errors were **41.18 mm** and **0.871°**. |
 
-These are historical Chapter 4 results for the thesis experiment configuration.
-A separate scenario demonstrated costmap updates and replanning around a
-stationary obstacle introduced after mapping. The [full trial tables and
-measurement methods](docs/simulation_results.md) include an analysis of when
-position error first fell below 100 mm in the three matched recordings.
+These are historical Chapter 4 results. See the [trial tables and measurement
+methods](docs/simulation_results.md) for the experiment configuration and per-trial data.
+
+## Localization recovery
+
+![Five recorded position-error curves on a logarithmic scale, with reference lines at 100 mm and 50 mm](docs/assets/plots/recovery_convergence.svg)
+
+Position error was measured independently against Gazebo ground truth.
+The [recovery analysis](docs/simulation_results.md#initial-convergence-and-recovery-completion)
+reports first crossing, sustained convergence, internal completion, and
+post-stop validation.
 
 ## System architecture
 

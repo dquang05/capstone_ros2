@@ -134,9 +134,10 @@ fusion, `sensor_timeout=0.1 s`, wheel vx/yaw-rate, and IMU yaw/yaw-rate/ax.
 `use_control=false`. Validation overlays disable direct IMU yaw while keeping
 yaw-rate and ax. Standard bringup does not apply that overlay.
 
-The thesis documents the default process noise covariance Q. The current
-base configuration supplies an explicit Q with 10 diagonal entries that
-differ from the defaults in `robot_localization` 3.8.3. See the
+The thesis appendix describes the default process noise covariance Q.
+All five recorded recovery trials used the explicit Q in the current base
+configuration. Ten diagonal entries differ from the defaults in
+`robot_localization` 3.8.3. See the
 [historical results and configuration notes](simulation_results.md#current-workspace-and-experimental-evidence).
 
 [slam_toolbox.yaml](../src/amr_navigation/config/slam_toolbox.yaml) selects
