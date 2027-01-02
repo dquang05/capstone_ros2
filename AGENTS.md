@@ -2,15 +2,16 @@
 
 ## Project Structure & Module Organization
 
-This ROS 2 Jazzy / Gazebo Harmonic workspace simulates a food-delivery AMR. Five `ament_python` packages live under `src/`:
+This ROS 2 Jazzy / Gazebo Harmonic workspace simulates a food-delivery AMR. Six packages live under `src/`. Five use `ament_python` and `amr_bt_nodes` uses `ament_cmake`.
 
 - `amr_description`: URDF/Xacro, meshes, and robot visualization.
 - `amr_gazebo`: worlds, models, simulation launches, and wheel limiting.
 - `amr_localization`: EKF configuration and localization launches.
-- `amr_navigation`: Nav2/SLAM configuration, maps, and table dispatch.
+- `amr_navigation`: Nav2 and SLAM configuration, maps, table dispatch, and optional localization supervision.
+- `amr_bt_nodes`: C++ localization guard for Nav2 behavior trees.
 - `amr_bringup`: integrated launches and RViz configurations.
 
-Package tests live in `src/<package>/test/`. Tracked validation tools are under `scripts/{ekf,navigation,slam,wheel_track}_validation/`. Engineering references are in `docs/`. Generated `build/`, `install/`, `log/`, `benchmark/`, and `report/` directories are ignored.
+Package tests live in `src/<package>/test/`. Tracked validation tools are under `scripts/{ekf,mechanical,navigation,slam,wheel_track}_validation/`. Engineering references are in `docs/`. Generated `build/`, `install/`, `log/`, `benchmark/`, and `report/` directories are ignored.
 
 ## Build, Test, and Development Commands
 
@@ -28,7 +29,7 @@ ros2 launch amr_bringup amr_navigation.launch.py
 - `colcon test --base-paths src` runs package tests; `colcon test-result --verbose` reports failures.
 - `PYTHONPATH=src/amr_gazebo python3 -m pytest src/amr_gazebo/test/test_wheel_limiter.py -q` runs ROS-independent wheel-limiter tests. Run each script suite in a separate Python process; see `scripts/README.md`.
 
-Register new assets and executables in the owning package's `setup.py`, declare dependencies in `package.xml`, and rebuild.
+Register new assets and executables in the owning package's `setup.py` or `CMakeLists.txt`, declare dependencies in `package.xml`, and rebuild.
 
 ## Coding Style & Naming Conventions
 
