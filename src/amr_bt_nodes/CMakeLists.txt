@@ -12,5 +12,9 @@ target_compile_definitions(amr_localization_guard PRIVATE BT_PLUGIN_EXPORT)
 target_link_libraries(amr_localization_guard PRIVATE
   behaviortree_cpp::behaviortree_cpp rclcpp::rclcpp ${std_msgs_TARGETS})
 install(TARGETS amr_localization_guard LIBRARY DESTINATION lib)
+install(
+  FILES "${CMAKE_CURRENT_SOURCE_DIR}/../../LICENSE"
+  DESTINATION share/${PROJECT_NAME}
+)
 ament_environment_hooks("${ament_cmake_package_templates_ENVIRONMENT_HOOK_LIBRARY_PATH}")
 ament_package()
