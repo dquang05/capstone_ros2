@@ -6,7 +6,6 @@ Robot geometry, inertia, materials, sensor definitions, and TF structure.
 - `urdf/properties.xacro`: dimensions, masses, and drive calibration constants.
 - `meshes/visual/`: CAD-derived appearance; collision shapes are URDF primitives.
 - `config/view_robot.rviz`: robot-only RViz configuration.
-- `model.sdf`: legacy empty model-browser placeholder, not the spawned robot.
 
 ```bash
 ros2 launch amr_description display.launch.py

@@ -114,6 +114,5 @@ uses `restaurant.yaml` unless overridden. The integrated `world_type` argument
 does not select the corresponding map automatically. Table poses are tied to
 their map frame and should not be reused with an unrelated map.
 
-`amr.urdf.xacro` is the active robot model. The empty `model.sdf` is a legacy
-placeholder and is not the spawned model. Preserve it until compatibility
-with external model-browser workflows has been checked.
+Gazebo spawns `robot_description` expanded from `amr.urdf.xacro`. The package
+share and existing resource paths provide the meshes and other model assets.

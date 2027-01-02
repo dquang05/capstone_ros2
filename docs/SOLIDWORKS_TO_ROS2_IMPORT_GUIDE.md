@@ -18,8 +18,7 @@ included under the [MIT License](../LICENSE). See
   box, cylinder, and sphere inertia helpers.
 - Link-specific Xacro files: visual origins, collision shapes, joints, and sensors.
 
-`model.sdf` is an empty legacy descriptor. The Gazebo launch expands Xacro
-and spawns its robot description; editing that SDF does not update the active robot.
+The Gazebo launch expands Xacro and spawns the resulting `robot_description`.
 
 ## Export and placement
 
@@ -38,8 +37,8 @@ only position appearance within each link.
 
 | Feature | Implementation |
 |---|---|
-| Drive wheels | Continuous joints at Y=±0.250 m; radius 0.075 m, width 0.050 m |
-| Drive calibration | 0.50 m geometric track ×1.10 gives 0.55 m effective track |
+| Drive wheels | Continuous joints at Y=±0.250 m, radius 0.075 m, simulated collision width 0.050 m |
+| Drive calibration | 0.500 m geometric track × 1.10 gives the 0.550 m effective simulation track |
 | Casters | Four fixed-joint, frictionless spheres of radius 0.025 m |
 | Chassis/housing | 0.60 × 0.60 m base envelope with primitive collisions |
 | LiDAR | Front `laser_frame`, forward 150° field of view |

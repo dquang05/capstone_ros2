@@ -12,7 +12,7 @@ setup(
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, [
-            'package.xml', 'model.config', 'model.sdf',
+            'package.xml',
             'LICENSE', 'LICENSE.Apache-2.0', 'NOTICE',
         ]),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
