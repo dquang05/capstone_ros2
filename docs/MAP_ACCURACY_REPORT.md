@@ -98,12 +98,10 @@ The output directory must be new. The script only reads inputs and does not
 rewrite the map/world or registration. A different map/world requires a
 matching registration survey; mismatched hashes and unsupported geometry are rejected.
 
-- [Generated report](../report/map_quality/restaurant_main_final/REPORT.md)
-- [Overlay and error heatmap](../report/map_quality/restaurant_main_final/map_error_overlay.png)
-- [Error distribution](../report/map_quality/restaurant_main_final/error_distribution.png)
-- [Metrics, scope, and input hashes](../report/map_quality/restaurant_main_final/summary.json)
-- Per-point error CSVs, geometry inventory, and reference raster are saved
-  alongside these files in `report/map_quality/restaurant_main_final/`.
+The recorded evaluation wrote `REPORT.md`, `map_error_overlay.png`,
+`error_distribution.png`, and `summary.json` under
+`report/map_quality/restaurant_main_final/`. Per-point error CSVs, the geometry
+inventory, and the reference raster accompany those generated outputs.
 
 Git ignores `report/`; this document preserves the main results. Without scan
 history, observed surface selection is approximated using known cells.

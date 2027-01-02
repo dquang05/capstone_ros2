@@ -17,12 +17,18 @@ Source: [properties.xacro](../src/amr_description/urdf/properties.xacro),
 | Chassis plate thickness | 0.010 m | Primitive plate collision |
 | Chassis ground clearance | 0.027 m | Nominal bottom elevation |
 | Summed URDF inertial mass | 65.0 kg | Model mass, not a measured payload rating |
-| Drive-wheel radius / width | 0.075 / 0.050 m | Cylindrical collision geometry |
+| Drive-wheel radius / collision width | 0.075 / 0.050 m | Simulated cylinder. The mechanical design specifies a nominal width of 0.040 m. |
 | Wheel-center Y positions | ±0.250 m | Geometric separation 0.500 m |
-| Separation multiplier | 1.10 | Xacro calibration, not a joint displacement |
+| Separation multiplier | 1.10 | Simulation adjustment for observed turning behavior |
 | Effective DiffDrive / limiter track | 0.550 m | Command/odometry conversion |
 | Caster radius | 0.025 m | Four fixed-joint spheres |
 | Caster XY positions | X=±0.193, Y=±0.225 m | Relative to `base_link` |
+
+The 0.500 m center separation sets the wheel joint locations. DiffDrive
+uses the 0.550 m effective separation for command conversion and wheel
+odometry, and the wheel limiter uses the same effective parameter. This
+adjustment applies to the simulated setup. See the
+[wheel-track validation record](WHEEL_TRACK_VALIDATION.md).
 
 The casters are frictionless sphere approximations, not explicit swivel-wheel
 or suspension mechanisms. Drive-wheel `mu1/mu2` are 1.0/1.0; caster values are
@@ -127,6 +133,11 @@ sends navigation goals. A home goal does not perform physical charging.
 fusion, `sensor_timeout=0.1 s`, wheel vx/yaw-rate, and IMU yaw/yaw-rate/ax.
 `use_control=false`. Validation overlays disable direct IMU yaw while keeping
 yaw-rate and ax. Standard bringup does not apply that overlay.
+
+The thesis documents the default process noise covariance Q. The current
+base configuration supplies an explicit Q with 10 diagonal entries that
+differ from the defaults in `robot_localization` 3.8.3. See the
+[historical results and configuration notes](simulation_results.md#current-workspace-and-experimental-evidence).
 
 [slam_toolbox.yaml](../src/amr_navigation/config/slam_toolbox.yaml) selects
 asynchronous mapping through launch, 0.05 m map resolution, 0.15–12 m scan

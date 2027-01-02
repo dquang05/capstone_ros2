@@ -4,7 +4,9 @@ The dedicated [run_kidnapped.py](../scripts/navigation_validation/run_kidnapped.
 runner performs bounded rotation after an operator moves the whole robot.
 Its [policy](../scripts/navigation_validation/kidnapped_policy.py) uses robot
 observations only. Ground truth is reserved for independent final evaluation.
-This is separate from passive navigation recording.
+The runner cancels active navigation goals and ends with a stopped robot
+under the recovery gate. See the [architecture guide](ARCHITECTURE.md#optional-automatic-relocalization)
+for the optional runtime supervisor that can retain a delivery goal.
 
 ## Launch profile and sequence
 

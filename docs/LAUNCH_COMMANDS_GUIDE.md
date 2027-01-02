@@ -39,6 +39,22 @@ Selecting `world_type:=test` changes the world only; also pass a map surveyed
 for that environment. The main restaurant spawn is `(8.85, -3.80, 3.14159)`
 in world coordinates, not a map-frame goal.
 
+### Optional automatic relocalization
+
+Start a separate navigation session with the integrated supervisor:
+
+```bash
+ros2 launch amr_bringup amr_navigation.launch.py auto_relocalization:=true
+```
+
+The option defaults to `false`. Check the full swept region before exercising
+recovery because the front LiDAR covers approximately 150°. Use **2D Pose
+Estimate** if the supervisor requests assistance. For command routing, action
+ownership, and limits, see the
+[navigation package guide](../src/amr_navigation/README.md#optional-automatic-relocalization).
+For an operator-triggered trial with independent ground-truth scoring, use
+the [dedicated benchmark](AMCL_KIDNAPPED_RECOVERY.md) in its own session.
+
 ## Table missions
 
 In a separate sourced terminal with navigation already active:
@@ -117,8 +133,8 @@ Save to a new location:
 
 ```bash
 mkdir -p report/maps
-ros2 run nav2_map_server map_saver_cli --ros-args -p use_sim_time:=true \
-  -f "$PWD/report/maps/restaurant_new"
+ros2 run nav2_map_server map_saver_cli -f "$PWD/report/maps/restaurant_new" \
+  --ros-args -p use_sim_time:=true
 ```
 
 Use the saved YAML with `map:=<absolute-path>` for a later navigation session.
@@ -150,8 +166,8 @@ ros2 topic echo /cmd_vel_limited
 ros2 run tf2_ros tf2_echo map base_footprint
 ```
 
-Configured rates are scan 10 Hz, IMU 100 Hz, and EKF 50 Hz; use measurements to
-check actual throughput. Normal command flow is Nav2 smoother/collision monitor
+Configured rates are scan 10 Hz, IMU 100 Hz, and EKF 50 Hz. Check actual
+throughput with topic measurements. Default command flow is Nav2 smoother/collision monitor
 → `/cmd_vel` → wheel limiter → `/cmd_vel_limited` → bridge → Gazebo `cmd_vel`.
 Avoid competing teleop/navigation publishers.
 

@@ -23,10 +23,11 @@ profile define the configuration; documentation does not replace runtime inspect
 
 ## Validation and recorded evidence
 
-The [tracked script tools](../scripts/README.md) provide reproducible entry
-points and tests. Generated `benchmark/` runs and `report/` outputs remain
-ignored; links to those outputs resolve only where the data is present.
+The [tracked script tools](../scripts/README.md) provide experiment entry
+points and tests. Generated runs and reports are stored locally under
+`benchmark/` and `report/`.
 
+- [Graduation thesis simulation results](simulation_results.md) — trial tables, methodology, and configuration differences.
 - [Navigation measurement guide](../scripts/navigation_validation/README.md)
 - [EKF measurement guide](../scripts/ekf_validation/README.md)
 - [SLAM measurement guide](../scripts/slam_validation/README.md)
