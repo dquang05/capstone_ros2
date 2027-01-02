@@ -145,8 +145,8 @@ Use Ubuntu 24.04 with ROS 2 Jazzy and Gazebo Harmonic installed. Install
 `ros-dev-tools` and `ros-jazzy-ros-gz` if needed.
 
 ```bash
-git clone https://github.com/dquang05/capstone_ros2.git
-cd capstone_ros2
+git clone https://github.com/dquang05/ros2-food-delivery-amr.git
+cd ros2-food-delivery-amr
 source /opt/ros/jazzy/setup.bash
 # Initialize rosdep once on a new machine: sudo rosdep init
 rosdep update
